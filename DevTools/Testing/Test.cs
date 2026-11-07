@@ -181,7 +181,7 @@ public static class Test
       _ => throw new NotImplementedException(nameof(Status)),
     });
     statusBuilder.Append($" {group.Label}");
-    if (group.Status is Status.Failed)
+    if (group.Status is Status.Failed or Status.Canceled or Status.Skipped)
     {
       if (!group.TestContext.NullOrEmpty())
       {

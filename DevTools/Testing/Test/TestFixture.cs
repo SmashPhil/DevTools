@@ -46,22 +46,22 @@ internal class TestFixture : ITestFixture
 
   bool ITestFixture.OneTimeSetUp(object instance)
   {
-    return ExecuteAll(instance, oneTimeSetUps);
+    return ExecuteAll(instance, oneTimeSetUps, stopAtFailure: true);
   }
 
   bool ITestFixture.OneTimeTearDown(object instance)
   {
-    return ExecuteAll(instance, oneTimeTearDowns);
+    return ExecuteAll(instance, oneTimeTearDowns, stopAtFailure: false);
   }
 
   bool ITestFixture.SetUp(object instance)
   {
-    return ExecuteAll(instance, setUps);
+    return ExecuteAll(instance, setUps, stopAtFailure: true);
   }
 
   bool ITestFixture.TearDown(object instance)
   {
-    return ExecuteAll(instance, tearDowns);
+    return ExecuteAll(instance, tearDowns, stopAtFailure: false);
   }
 
   public virtual object CreateInstance()
@@ -69,14 +69,22 @@ internal class TestFixture : ITestFixture
     return this.CreateTestClass();
   }
 
-  private static bool ExecuteAll(object instance, List<ITestFunction> functions)
+  private static bool ExecuteAll(object instance, List<ITestFunction> functions, bool stopAtFailure)
   {
     bool success = true;
     foreach (ITestFunction function in functions)
     {
-      function.Status = Status.Pending;
+      Status before = Test.Current.Status;
       function.Execute(instance);
-      success &= function.Status is Status.Pending;
+      if (Test.Current.Status != before &&
+          Test.Current.Status is Status.Failed or Status.Canceled or Status.Skipped)
+      {
+        success = false;
+        if (stopAtFailure)
+        {
+          break;
+        }
+      }
     }
     return success;
   }
