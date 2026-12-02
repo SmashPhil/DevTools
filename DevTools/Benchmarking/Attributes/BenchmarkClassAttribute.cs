@@ -7,7 +7,7 @@ namespace DevTools.Benchmarking;
 /// <summary>
 /// Marks a class containing benchmark methods.
 /// </summary>
-[PublicAPI, AttributeUsage(AttributeTargets.Class)]
+[PublicAPI, AttributeUsage(AttributeTargets.Class), MeansImplicitUse(ImplicitUseTargetFlags.Itself)]
 public class BenchmarkClassAttribute : Attribute
 {
   public BenchmarkClassAttribute()

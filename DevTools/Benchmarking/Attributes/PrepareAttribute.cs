@@ -6,7 +6,7 @@ namespace DevTools.Benchmarking;
 /// <summary>
 /// Marks a method to run before any benchmarks in the group begin.
 /// </summary>
-[PublicAPI]
+[PublicAPI, MeansImplicitUse(ImplicitUseTargetFlags.Itself)]
 [AttributeUsage(AttributeTargets.Method)]
 public class PrepareAttribute : Attribute
 {
