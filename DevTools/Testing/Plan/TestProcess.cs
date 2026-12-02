@@ -13,7 +13,7 @@ namespace DevTools.Testing;
 // separately, while this fixture waits for the process to exit.
 internal sealed class TestProcess
 {
-  private const int DefaultTimeOut = 600000; // 10 minutes
+  private const int DefaultTimeOut = 600; // 10 minutes
 
   private Process process;
   private bool timedOut;
@@ -75,7 +75,7 @@ internal sealed class TestProcess
   [Test, HideInUI]
   private IEnumerator WaitForProcess()
   {
-    const float ProcessPollInterval = 0.5f;
+    const float ProcessPollInterval = 1;
 
     float startTime = Time.realtimeSinceStartup;
     float timeOut = job.timeOut > 0 ? job.timeOut : DefaultTimeOut;
