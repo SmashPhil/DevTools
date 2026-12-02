@@ -125,9 +125,15 @@ internal class BenchmarkManager : IDevToolWithMenu
   {
     LongEventHandler.QueueLongEvent(delegate
     {
-      InvokeMethods(benchmarks.oneTimePrepareMethods);
-      RunBenchmarkMethods(benchmarks);
-      InvokeMethods(benchmarks.oneTimeOnFinishMethods);
+      try
+      {
+        InvokeMethods(benchmarks.oneTimePrepareMethods);
+        RunBenchmarkMethods(benchmarks);
+      }
+      finally
+      {
+        InvokeMethods(benchmarks.oneTimeOnFinishMethods);
+      }
     }, string.Empty, benchmarks.runAsync, ExceptionHandler);
     return;
 
