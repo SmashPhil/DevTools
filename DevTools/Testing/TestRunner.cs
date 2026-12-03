@@ -456,7 +456,7 @@ public sealed class TestRunner
         {
           Test.Fail(ex);
         }
-        Log.Error($"Exception thrown loading main menu.\n{ex}");
+        Log.Error($"Exception thrown loading main menu.\n{SafeFormat.Exception(ex)}");
         yield break;
       }
       yield return WaitTillLoaded(ProgramState.Entry);

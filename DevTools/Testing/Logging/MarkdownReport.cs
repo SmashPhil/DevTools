@@ -185,7 +185,7 @@ internal sealed class MarkdownReport : ITestReport
     AppendLine(group.TestContext);
     AppendLine(group.FailLabel);
     AppendLine(group.FailMessage);
-    AppendLine(group.Exception?.ToString());
+    AppendLine(SafeFormat.Exception(group.Exception));
     AppendLine(group.StackTrace?.ToString());
     return failure.ToString().TrimEnd();
 

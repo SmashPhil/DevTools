@@ -84,8 +84,8 @@ public static class Test
     current.Exception ??= exception;
     Expect.SendSignal(Status.Failed,
       context: "Exception thrown!",
-      message: exception.Message,
-      stackTrace: exception.StackTrace);
+      message: SafeFormat.Message(exception),
+      stackTrace: SafeFormat.StackTrace(exception));
   }
 
   public static IEnumerator Suspend(float secondsTimeOut, string message = null)
@@ -147,7 +147,7 @@ public static class Test
       if (group.Status is Status.Failed)
       {
         DevLog.Write(message);
-        string stackTrace = group.Exception?.StackTrace ?? group.StackTrace;
+        string stackTrace = SafeFormat.StackTrace(group.Exception) ?? group.StackTrace;
         if (!stackTrace.NullOrEmpty())
         {
           DevLog.Write(stackTrace);
@@ -198,7 +198,7 @@ public static class Test
       if (group.Exception != null)
       {
         statusBuilder.AppendLine();
-        statusBuilder.AppendLine(group.Exception.ToString());
+        statusBuilder.AppendLine(SafeFormat.Exception(group.Exception));
       }
     }
     statusBuilder.AppendLine();
