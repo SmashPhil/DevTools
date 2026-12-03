@@ -53,67 +53,73 @@ public static class Expect
 
   public static void AreApproximatelyEqual(float expected, float actual, string message = null)
   {
-    Signal(FloatComparer.s_ComparerWithDefaultTolerance.Equals(expected, actual),
-      nameof(AreApproximatelyEqual), message,
-      MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: true));
+    bool result = FloatComparer.s_ComparerWithDefaultTolerance.Equals(expected, actual);
+    Signal(result, nameof(AreApproximatelyEqual), message,
+      result ? null : MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: true));
   }
 
   public static void AreNotApproximatelyEqual(float expected, float actual, string message = null)
   {
-    Signal(!FloatComparer.s_ComparerWithDefaultTolerance.Equals(expected, actual),
-      nameof(AreNotApproximatelyEqual), message,
-      MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: false));
+    bool result = !FloatComparer.s_ComparerWithDefaultTolerance.Equals(expected, actual);
+    Signal(result, nameof(AreNotApproximatelyEqual), message,
+      result ? null : MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: false));
   }
 
   public static void ReferencesAreEqual<T>(T expected, T actual, string message = null) where T : class
   {
-    Signal(ReferenceEquals(expected, actual), nameof(ReferencesAreEqual), message,
-      MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: true));
+    bool result = ReferenceEquals(expected, actual);
+    Signal(result, nameof(ReferencesAreEqual), message,
+      result ? null : MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: true));
   }
 
   public static void ReferencesAreNotEqual<T>(T expected, T actual, string message = null) where T : class
   {
-    Signal(!ReferenceEquals(expected, actual), nameof(ReferencesAreNotEqual), message,
-      MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: false));
+    bool result = !ReferenceEquals(expected, actual);
+    Signal(result, nameof(ReferencesAreNotEqual), message,
+      result ? null : MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: false));
   }
 
   public static void AreEqual<T>(T expected, T actual, string message = null)
   {
-    Signal(EqualityComparer<T>.Default.Equals(expected, actual), nameof(AreEqual), message,
-      MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: true));
+    bool result = EqualityComparer<T>.Default.Equals(expected, actual);
+    Signal(result, nameof(AreEqual), message,
+      result ? null : MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: true));
   }
 
   public static void AreNotEqual<T>(T expected, T actual, string message = null)
   {
-    Signal(!EqualityComparer<T>.Default.Equals(expected, actual), nameof(AreNotEqual), message,
-      MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: false));
+    bool result = !EqualityComparer<T>.Default.Equals(expected, actual);
+    Signal(result, nameof(AreNotEqual), message,
+      result ? null : MessageBuilder.GetEqualityMessage(expected, actual, expectEqual: false));
   }
 
   public static void GreaterThan<T>(T value, T operand, string message = null) where T : IComparable
   {
-    Signal(value.CompareTo(operand) > 0, nameof(GreaterThan), message,
-      MessageBuilder.GetComparisonMessage(value, operand, MessageBuilder.NumericalComparison.GreaterThan));
+    bool result = value.CompareTo(operand) > 0;
+    Signal(result, nameof(GreaterThan), message,
+      result ? null : MessageBuilder.GetComparisonMessage(value, operand, MessageBuilder.NumericalComparison.GreaterThan));
   }
 
   public static void GreaterThanOrEqualTo<T>(T value, T operand, string message = null)
     where T : IComparable
   {
-    Signal(value.CompareTo(operand) > 0 || EqualityComparer<T>.Default.Equals(value, operand),
-      nameof(GreaterThanOrEqualTo), message,
-      MessageBuilder.GetComparisonMessage(value, operand, MessageBuilder.NumericalComparison.GreaterThanOrEqual));
+    bool result = value.CompareTo(operand) > 0 || EqualityComparer<T>.Default.Equals(value, operand);
+    Signal(result, nameof(GreaterThanOrEqualTo), message,
+      result ? null : MessageBuilder.GetComparisonMessage(value, operand, MessageBuilder.NumericalComparison.GreaterThanOrEqual));
   }
 
   public static void LessThan<T>(T value, T operand, string message = null) where T : IComparable
   {
-    Signal(value.CompareTo(operand) < 0, nameof(LessThan), message,
-      MessageBuilder.GetComparisonMessage(value, operand, MessageBuilder.NumericalComparison.LessThan));
+    bool result = value.CompareTo(operand) < 0;
+    Signal(result, nameof(LessThan), message,
+      result ? null : MessageBuilder.GetComparisonMessage(value, operand, MessageBuilder.NumericalComparison.LessThan));
   }
 
   public static void LessThanOrEqualTo<T>(T value, T operand, string message = null) where T : IComparable
   {
-    Signal(value.CompareTo(operand) < 0 || EqualityComparer<T>.Default.Equals(value, operand),
-      nameof(LessThanOrEqualTo), message,
-      MessageBuilder.GetComparisonMessage(value, operand, MessageBuilder.NumericalComparison.LessThanOrEqual));
+    bool result = value.CompareTo(operand) < 0 || EqualityComparer<T>.Default.Equals(value, operand);
+    Signal(result, nameof(LessThanOrEqualTo), message,
+      result ? null : MessageBuilder.GetComparisonMessage(value, operand, MessageBuilder.NumericalComparison.LessThanOrEqual));
   }
 
   public static void IsNull<T>(T obj, string message = null) where T : class

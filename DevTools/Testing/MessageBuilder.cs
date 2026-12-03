@@ -20,7 +20,7 @@ internal class MessageBuilder
   public static string GetEqualityMessage(object expected, object actual, bool expectEqual)
   {
     string failureMessage = $"Values are {(expectEqual ? "not " : "")}equal.";
-    return GetMessage(failureMessage, $"Expected {expected} {(expectEqual ? "==" : "!=")} {actual}");
+    return GetMessage(failureMessage, $"Expected {SafeFormat.Value(expected)} {(expectEqual ? "==" : "!=")} {SafeFormat.Value(actual)}");
   }
 
   public static string NullFailureMessage(object value, bool expectNull)
@@ -36,7 +36,9 @@ internal class MessageBuilder
 
   public static string GetComparisonMessage(object value, object operand, NumericalComparison comparison)
   {
-    return GetMessage($"Value was not {GetCompString(comparison)} {operand}", $"{value} {GetCompString(comparison)} {operand}");
+    string operandText = SafeFormat.Value(operand);
+    return GetMessage($"Value was not {GetCompString(comparison)} {operandText}",
+      $"{SafeFormat.Value(value)} {GetCompString(comparison)} {operandText}");
 
     static string GetCompString(NumericalComparison comparison)
     {
