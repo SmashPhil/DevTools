@@ -34,7 +34,7 @@ internal class TestFunction : ITestFunction
 
   public string FullName => $"{Fixture.FullName}.{Name}";
 
-  public string Name => Args is { Length: > 0 } ? $"{MethodInfo.Name}({string.Join(',', Args)})" : MethodInfo.Name;
+  public string Name => Args is { Length: > 0 } ? $"{MethodInfo.Name}({SafeFormat.Values(Args, ",")})" : MethodInfo.Name;
 
   public object ExpectedResult { get; private set; }
 

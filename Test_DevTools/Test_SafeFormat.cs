@@ -28,6 +28,15 @@ internal class Test_SafeFormat
   }
 
   [Test]
+  private void ThrowingValueInListKeepsTheOthers()
+  {
+    Assert.AreEqual("1,,a", SafeFormat.Values([1, null, "a"], ","));
+
+    ThrowingValue value = new();
+    Assert.AreEqual($"1, {SafeFormat.Value(value)}, a", SafeFormat.Values([1, value, "a"], ", "));
+  }
+
+  [Test]
   private void ThrowingExceptionNamesItsType()
   {
     ThrowingException ex = new();

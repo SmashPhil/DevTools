@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace DevTools.Testing;
 
@@ -18,6 +19,11 @@ internal static class SafeFormat
     {
       return $"<{value.GetType().FullName}: {Threw(nameof(ToString), ex)}>";
     }
+  }
+
+  public static string Values(object[] values, string separator)
+  {
+    return string.Join(separator, values.Select(Value));
   }
 
   public static string Exception(Exception exception)
