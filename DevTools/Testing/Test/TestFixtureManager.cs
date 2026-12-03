@@ -78,7 +78,7 @@ public class TestFixtureManager : IDevToolWithMenu, ITestManager
       string key = $"{type.Namespace}.{fixture.Name}";
       if (fixture.Args.Length > 0)
       {
-        key += $"({string.Join(',', fixture.Args)})";
+        key += $"({SafeFormat.Values(fixture.Args, ",")})";
       }
       testFixtures.TryAdd(key, fixture);
       fixture.AddFromType(type);

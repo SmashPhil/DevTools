@@ -399,7 +399,7 @@ public static class Test
         if (TestCase is null || TestCase.Args.Length == 0)
           return field;
 
-        return $"{field}({string.Join(", ", TestCase.Args)})";
+        return $"{field}({SafeFormat.Values(TestCase.Args, ", ")})";
       }
     }
 
