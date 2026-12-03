@@ -223,6 +223,54 @@ public static class Test
     }
   }
 
+  /// <summary>
+  /// Results of a group and all of its parents at the time of creation.
+  /// </summary>
+  internal sealed class ResultSnapshot
+  {
+    private readonly List<Entry> entries = [];
+
+    public ResultSnapshot([NotNull] ITestGroup group)
+    {
+      for (ITestGroup current = group; current != null; current = current.Parent)
+      {
+        entries.Add(new Entry(current));
+      }
+    }
+
+    public void Restore()
+    {
+      // Setters propagate to parents, so each parent must be restored after its child.
+      foreach (Entry entry in entries)
+      {
+        entry.Restore();
+      }
+    }
+
+    private readonly struct Entry(ITestGroup group)
+    {
+      private readonly ITestGroup group = group;
+      private readonly Status status = group.Status;
+      private readonly string testContext = group.TestContext;
+      private readonly string failLabel = group.FailLabel;
+      private readonly string failMessage = group.FailMessage;
+      private readonly Exception exception = group.Exception;
+      private readonly string stackTrace = group.StackTrace;
+
+      public void Restore()
+      {
+        // Status can only be elevated, so it has to be reset first.
+        group.Reset();
+        group.Status = status;
+        group.TestContext = testContext;
+        group.FailLabel = failLabel;
+        group.FailMessage = failMessage;
+        group.Exception = exception;
+        group.StackTrace = stackTrace;
+      }
+    }
+  }
+
   internal readonly struct SessionScope : IDisposable
   {
     public SessionScope(ITestManager manager)
