@@ -72,7 +72,7 @@ internal sealed class TestProcess
     process = null;
   }
 
-  [Test, HideInUI]
+  [Test, HideInUi]
   private IEnumerator WaitForProcess()
   {
     const float ProcessPollInterval = 1;

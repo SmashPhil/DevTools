@@ -383,7 +383,7 @@ public static class Test
       TestCase = testCase;
       Tooltip = TestCase.MetaData.Get<string>(MetaDataName.Description);
       ShouldHide = TestCase.MetaData.Get<bool>(MetaDataName.Disabled) ||
-                   TestCase.MetaData.Get<bool>(MetaDataName.HideInUI);
+                   TestCase.MetaData.Get<bool>(MetaDataName.HideInUi);
     }
 
     public ITestCase TestCase { get; }

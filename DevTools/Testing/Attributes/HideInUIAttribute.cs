@@ -3,9 +3,9 @@
 namespace DevTools.Testing;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-internal class HideInUIAttribute : MetaDataAttribute<bool>
+internal class HideInUiAttribute : MetaDataAttribute<bool>
 {
-  public HideInUIAttribute() : base(MetaDataName.HideInUI, true)
+  public HideInUiAttribute() : base(MetaDataName.HideInUi, true)
   {
   }
 }

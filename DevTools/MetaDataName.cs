@@ -11,7 +11,7 @@ internal static class MetaDataName
   public const string LoadIfAllModsActive = "LoadIfAll";
   public const string LoadIfAnyModsActive = "LoadIfAny";
   public const string Disabled = "Disabled";
-  public const string HideInUI = "HideInUI";
+  public const string HideInUi = "HideInUI";
   public const string Category = "Category";
   public const string Property = "Property";
   public const string Description = "Description";
