@@ -62,7 +62,7 @@ try
     .Save(Path.Combine(profile.FullName, "Config", "ModsConfig.xml"));
 
   ProcessStartInfo startInfo = new(exe,
-    ["--pid", "SmashPhil.DevTools", "--test", "-e", "-Headless", $"-savedatafolder={profile.FullName}"])
+    ["--pid", "SmashPhil.DevTools", "--test", "-e", "-NoWindow", $"-savedatafolder={profile.FullName}"])
   {
     WorkingDirectory = root,
     CreateNoWindow = true,
