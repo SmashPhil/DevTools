@@ -283,7 +283,6 @@ public static class Test
   private sealed class TestCache
   {
     private readonly Dictionary<ITestModule, TestData> moduleData = [];
-    private readonly Dictionary<string, TestData> testGroups = [];
     private readonly Dictionary<ITestModule, Dictionary<ITestCase, TestData>> tests = [];
 
     public IEnumerable<ITestGroup> AssemblyGroups => moduleData.Values;
@@ -311,20 +310,7 @@ public static class Test
         assemblyTests[testCase] = testGroup;
         TestData currentGroup = ActiveSession.CurrentGroup ?? moduleGroup;
         Assert.IsNotNull(currentGroup);
-        if (testCase.Args.Length > 0)
-        {
-          if (!testGroups.TryGetValue(testCase.Name, out TestData fixtureGroup))
-          {
-            fixtureGroup = new TestData(testCase.Name);
-            testGroups[testCase.Name] = fixtureGroup;
-            currentGroup.AddChild(fixtureGroup);
-          }
-          fixtureGroup.AddChild(testGroup);
-        }
-        else
-        {
-          currentGroup.AddChild(testGroup);
-        }
+        currentGroup.AddChild(testGroup);
       }
       return testGroup;
     }
@@ -396,7 +382,7 @@ public static class Test
     {
       get
       {
-        if (TestCase is null || TestCase.Args.Length == 0)
+        if (TestCase is not ITestFixture { Args.Length: > 0 })
           return field;
 
         return $"{field}({SafeFormat.Values(TestCase.Args, ", ")})";

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using DevTools.Benchmarking;
 using JetBrains.Annotations;
 using UnityEngine;
@@ -101,7 +102,13 @@ public class ExplorerColumn : IDataColumn
 		labelRect.xMin += 5;
 
 		CheckboxDraw(testChkRect, group.Status, false);
-		Widgets.Label(labelRect, group.Label);
+		string label = group.Label;
+		if (group.TestCase is ITestFixture)
+		{
+			int count = group.Children.Count(static child => !child.ShouldHide && child.TestCase is ITestFunction);
+			label = $"{label} ({count})";
+		}
+		Widgets.Label(labelRect, label);
 
 		if (!group.Tooltip.NullOrEmpty())
 		{
