@@ -118,7 +118,17 @@ public class ExplorerColumn : IDataColumn
 
 	private static void DrawDuration(Rect rect, ITestGroup group)
 	{
-    if (group.Status < Status.NotRun)
+    if (group.TestCase is null)
+    {
+      double total = group.Children
+        .Where(static fixture => fixture.Status < Status.Pending)
+        .Sum(static fixture => fixture.Duration.Total);
+      if (total > 0)
+      {
+        Widgets.Label(rect, TimeLabel(total));
+      }
+    }
+    else if (group.Status < Status.Pending)
     {
       Widgets.Label(rect, TimeLabel(group.Duration.Mean));
     }
