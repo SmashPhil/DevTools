@@ -53,6 +53,14 @@ internal class MessageBuilder
     }
   }
 
+  public static string GetRangeMessage(object value, object min, object max)
+  {
+    string minText = SafeFormat.Value(min);
+    string maxText = SafeFormat.Value(max);
+    return GetMessage($"Value was not in range [{minText}, {maxText}]",
+      $"{minText} <= {SafeFormat.Value(value)} <= {maxText}");
+  }
+
   public enum NumericalComparison
   {
     LessThan,
