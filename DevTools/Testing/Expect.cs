@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
+using HarmonyLib;
 using JetBrains.Annotations;
 using UnityEngine.Assertions.Comparers;
 using Verse;
@@ -161,6 +163,62 @@ public static class Expect
       exception = ex;
     }
     Signal(exception == null, nameof(DoesNotThrow), message);
+  }
+
+  /// <summary>
+  /// Expects <paramref name="method"/> to be patched by Harmony.
+  /// </summary>
+  /// <param name="method">Patched method, e.g. from <see cref="AccessTools.Method(Type, string, Type[], Type[])"/>.
+  /// A null method fails the expectation instead of throwing.</param>
+  /// <param name="harmonyId">Only count patches owned by this Harmony id. Null counts patches from any owner.</param>
+  /// <param name="patchType">Only count patches of this type: All, Prefix, Postfix, Transpiler or Finalizer.</param>
+  public static void IsPatched(MethodBase method, string harmonyId = null,
+    HarmonyPatchType patchType = HarmonyPatchType.All, string message = null)
+  {
+    bool patched = HasPatch(method, harmonyId, patchType, out string[] owners);
+    Signal(patched, nameof(IsPatched), message,
+      patched ? null : MessageBuilder.PatchFailureMessage(method, harmonyId, patchType, owners, expectPatched: true));
+  }
+
+  /// <summary>
+  /// Expects <paramref name="method"/> not to be patched by Harmony.
+  /// </summary>
+  /// <param name="method">Method to check. A null method fails the expectation instead of throwing.</param>
+  /// <param name="harmonyId">Only count patches owned by this Harmony id. Null counts patches from any owner.</param>
+  /// <param name="patchType">Only count patches of this type: All, Prefix, Postfix, Transpiler or Finalizer.</param>
+  public static void IsNotPatched(MethodBase method, string harmonyId = null,
+    HarmonyPatchType patchType = HarmonyPatchType.All, string message = null)
+  {
+    bool patched = HasPatch(method, harmonyId, patchType, out string[] owners);
+    bool result = method != null && !patched;
+    Signal(result, nameof(IsNotPatched), message,
+      result ? null : MessageBuilder.PatchFailureMessage(method, harmonyId, patchType, owners, expectPatched: false));
+  }
+
+  internal static bool HasPatch(MethodBase method, string harmonyId, HarmonyPatchType patchType,
+    out string[] owners)
+  {
+    owners = [];
+    if (method == null)
+      return false;
+
+    Patches info = Harmony.GetPatchInfo(method);
+    if (info == null)
+      return false;
+
+    IEnumerable<Patch> patches = patchType switch
+    {
+      HarmonyPatchType.All => info.Prefixes.Concat(info.Postfixes).Concat(info.Transpilers).Concat(info.Finalizers),
+      HarmonyPatchType.Prefix => info.Prefixes,
+      HarmonyPatchType.Postfix => info.Postfixes,
+      HarmonyPatchType.Transpiler => info.Transpilers,
+      HarmonyPatchType.Finalizer => info.Finalizers,
+      _ => throw new ArgumentOutOfRangeException(nameof(patchType), patchType,
+        "Only All, Prefix, Postfix, Transpiler and Finalizer can be checked.")
+    };
+    List<Patch> matching = patches.ToList();
+    owners = matching.Select(patch => patch.owner).Distinct().ToArray();
+    return harmonyId == null ? matching.Count > 0 : owners.Contains(harmonyId);
   }
 
   // TODO - Change to caller name attribute

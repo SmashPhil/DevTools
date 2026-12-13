@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 
 namespace DevTools.Testing;
 
@@ -27,6 +28,20 @@ internal class MessageBuilder
   {
     string failureMessage = $"Value was {(expectNull ? "not " : "")}Null";
     return GetMessage(failureMessage, $"Value was {(expectNull ? "" : "not ")}Null");
+  }
+
+  public static string PatchFailureMessage(System.Reflection.MethodBase method, string harmonyId,
+    HarmonyLib.HarmonyPatchType patchType, string[] owners, bool expectPatched)
+  {
+    if (method == null)
+      return GetMessage("Method was Null", "a method to check for Harmony patches");
+
+    string methodName = $"{method.DeclaringType?.FullName}.{method.Name}";
+    string kind = patchType == HarmonyLib.HarmonyPatchType.All ? "patch" : patchType.ToString().ToLowerInvariant();
+    string from = harmonyId == null ? string.Empty : $" from '{harmonyId}'";
+    string found = owners.Length == 0 ? "none" : string.Join(", ", owners.Select(SafeFormat.Value));
+    return GetMessage($"{methodName} {(expectPatched ? "has no" : "has a")} {kind}{from}. Owners of matching patches: {found}",
+      $"{methodName} {(expectPatched ? "is" : "is not")} patched");
   }
 
   public static string BooleanFailureMessage(bool expected)
