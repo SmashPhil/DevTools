@@ -122,6 +122,12 @@ public static class Expect
       result ? null : MessageBuilder.GetComparisonMessage(value, operand, MessageBuilder.NumericalComparison.LessThanOrEqual));
   }
 
+  public static void InRange<T>(T value, T min, T max, string message = null) where T : IComparable
+  {
+    bool result = value.CompareTo(min) >= 0 && value.CompareTo(max) <= 0;
+    Signal(result, nameof(InRange), message, result ? null : MessageBuilder.GetRangeMessage(value, min, max));
+  }
+
   public static void IsNull<T>(T obj, string message = null) where T : class
   {
     Signal(obj == null, nameof(IsNull), message, MessageBuilder.NullFailureMessage(obj, expectNull: true));
