@@ -23,6 +23,11 @@ public class Logger : IDisposable
   private Logger(Config config)
   {
     LogConfig = config;
+    // The log folder isn't guaranteed to exist yet, e.g. a fresh persistent data folder on macOS
+    // or a custom folder from the config. Without it, opening the log file throws and the test run
+    // never starts.
+    if (!string.IsNullOrEmpty(config.folder))
+      Directory.CreateDirectory(config.folder);
     ownerMutex = new Mutex(false, $"OwnerMutex_{Config.LogFileName}");
     writerMutex = new Mutex(false, $"LoggerMutex_{Config.LogFileName}");
     file = new FileInfo(config.FullPath);
