@@ -165,7 +165,7 @@ public class TestPawnBuilder
         return this;
     }
 
-    public TestPawnBuilder WithModifer(Action<Pawn> modifer)
+    public TestPawnBuilder WithModifier(Action<Pawn> modifer)
     {
         _pawnModifiers.Add(modifer);
         return this;

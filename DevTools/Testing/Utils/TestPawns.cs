@@ -10,7 +10,7 @@ public static class TestPawns
   public static TestPawnBuilder Worker =>
     Blank
       .WithName("Worker")
-      .WithModifer(x => x.skills.skills.ForEach(y =>
+      .WithModifier(x => x.skills.skills.ForEach(y =>
       {
         y.levelInt = 20;
         y.xpSinceLastLevel = 10000;
@@ -30,7 +30,7 @@ public static class TestPawns
       Blank
           .WithName("Overseer")
           .WithWorkMaxed(WorkTypeDefOf.Smithing)
-          .WithModifer(x =>
+          .WithModifier(x =>
           {
               x.health.AddHediff(HediffDefOf.MechlinkImplant);
               x.story.traits.GainTrait(new Trait(new TraitDef()
@@ -55,7 +55,7 @@ public static class TestPawns
       .Colonist
       .AsBuilder()
       .WithAllWorkAvailable()
-      .WithModifer(x => x.story.traits.GainTrait(new Trait(new TraitDef()
+      .WithModifier(x => x.story.traits.GainTrait(new Trait(new TraitDef()
       {
         defName =  "Needless",
         generated = true,
@@ -74,7 +74,7 @@ public static class TestPawns
 
 
   private static TestPawnBuilder WithAllWorkAvailable(this TestPawnBuilder builder) =>
-    builder.WithModifer(pawn => pawn.health.Reset())
+    builder.WithModifier(pawn => pawn.health.Reset())
     .WithValidator(pawn =>
       pawn.story.AllBackstories
         .All(backstory => backstory.DisabledWorkTypes.Count == 0));
