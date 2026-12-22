@@ -214,12 +214,11 @@ public sealed class TestRunner
         if (sceneChangeFailed)
         {
           Test.Fail($"Unable to transition scene to {fixture.TestType}");
-          foreach (ITestFunction function in functions)
-          {
-            using Test.Scope fns = new(function);
-            Test.Current.Status = Status.Skipped;
-          }
+          InheritFixtureResult(functions);
           Test.LogResults(fixture, functions);
+          DevLog.Flush();
+          if (ShouldStop(fixture))
+            break;
           continue;
         }
 
@@ -230,26 +229,32 @@ public sealed class TestRunner
             Assert.IsNotNull(currentMap);
             if (Find.CurrentMap != currentMap)
             {
-              Log.Warning("CurrentMap does not match map TestRunner is tracking. " +
+              Log.Message("CurrentMap does not match map TestRunner is tracking. " +
                           "Tests may fail if camera is focused elsewhere.");
             }
             CameraJumper.TryJump(currentMap.Center, currentMap, mode: CameraJumper.MovementMode.Cut);
           }
+          bool ranSetUp = false;
           if (!RunPreTestActions(fixture))
           {
             Test.Fail($"Failed pre-test actions for {fixture.Name}!");
-            continue;
+          }
+          else
+          {
+            ranSetUp = true;
+            fixture.OneTimeSetUp(instance);
+            fxWatcher.VerifyAndClear();
           }
 
-          if (!fixture.OneTimeSetUp(instance))
+          bool skipTests = Test.Current.Status is Status.Failed or Status.Canceled or Status.Skipped;
+          if (skipTests)
           {
-            Test.Fail($"Failed to set up {fixture.Name}!");
-            continue;
+            InheritFixtureResult(functions);
           }
 
           foreach (ITestFunction function in functions)
           {
-            if (ShouldStop(function))
+            if (skipTests || ShouldStop(function))
               break;
 
             Assert.IsFalse(function.MissingRequiredMods());
@@ -268,7 +273,6 @@ public sealed class TestRunner
               {
                 if (!fixture.SetUp(instance))
                 {
-                  Test.Fail($"Failed to set up {fixture.Name}!");
                   continue;
                 }
 
@@ -283,10 +287,7 @@ public sealed class TestRunner
               }
               finally
               {
-                if (!fixture.TearDown(instance))
-                {
-                  Test.Fail($"Failed to tear down {fixture.Name}!");
-                }
+                fixture.TearDown(instance);
               }
             } while (attempts <= maxRetries && function.Status is Status.Failed);
 
@@ -296,10 +297,9 @@ public sealed class TestRunner
             if (ShouldStop(function))
               break;
           }
-          if (!fixture.OneTimeTearDown(instance))
+          if (ranSetUp)
           {
-            Test.Fail($"Failed to tear down {fixture.Name}!");
-            continue;
+            fixture.OneTimeTearDown(instance);
           }
         }
         finally
@@ -333,6 +333,31 @@ public sealed class TestRunner
     DevLog.Write($"Tests finished in {stopwatch.ElapsedMilliseconds} ms with {report}");
     testManager.OnTestRunnerEnd();
     yield break;
+
+    void InheritFixtureResult(List<ITestFunction> functions)
+    {
+      ITestGroup fixture = Test.Current;
+      Status status = fixture.Status;
+      string context = fixture.TestContext;
+      string label = fixture.FailLabel;
+      string message = fixture.FailMessage;
+      string stackTrace = fixture.StackTrace;
+      Exception exception = fixture.Exception;
+      foreach (ITestFunction function in functions)
+      {
+        using (new Test.Scope(function))
+        {
+          Expect.SendSignal(status, context, $"OneTimeSetUp: {label}", message, stackTrace);
+          if (exception != null)
+          {
+            Test.Current.Exception = exception;
+          }
+        }
+        report.Add(function);
+        tcp?.SendResult(function);
+      }
+      fixture.FailLabel = label;
+    }
 
     static void ResetAll(IEnumerable<(ITestFixture, List<ITestFunction>)> tests)
     {
