@@ -14,7 +14,8 @@ public static class TestPawns
       {
         y.levelInt = 20;
         y.xpSinceLastLevel = 10000;
-      }));
+      }))
+      .WithStatMultiplier(5f, StatDefOf.WorkSpeedGlobal);
 
   public static TestPawnBuilder Solder =>
     Blank
