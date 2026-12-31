@@ -245,6 +245,7 @@ public static class Benchmark
 			Partitions = ticks.Length;
 
 			Total = ticks.Sum();
+			ElapsedMilliseconds = (long)ToMilliseconds(Total);
 
 			int callsPerPartition = samples / ticks.Length;
 			Mean = ticks.Mean() / callsPerPartition;
@@ -276,7 +277,10 @@ public static class Benchmark
 
     public double StdDev { get; }
 
-    public long ElapsedMilliseconds => (long)ToMilliseconds(Total);
+    /// <summary>
+    /// Total time in whole milliseconds, regardless of the unit the other values are measured in.
+    /// </summary>
+    public long ElapsedMilliseconds { get; }
 
     public string Formatted(double value)
     {
