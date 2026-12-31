@@ -256,14 +256,17 @@ public sealed class TestRunner
             int testRetries = function.MetaData.Get<ushort>(MetaDataName.RetryTest);
             int maxRetries = Mathf.Max(testRetries, config.RetryAttempts);
             int attempts = 0;
+            Test.ResultSnapshot resultsBeforeTest = new(Test.GetEntry(function));
             do
             {
-              using Test.Scope fns = new(function);
-              using LogWatcher fnWatcher = new(testManager.Config, function, fixture);
               if (++attempts > 1)
               {
                 DevLog.WriteVerbose("Retrying...");
+                // Only the last attempt counts, for the test as well as for the groups it belongs to.
+                resultsBeforeTest.Restore();
               }
+              using Test.Scope fns = new(function);
+              using LogWatcher fnWatcher = new(testManager.Config, function, fixture);
               try
               {
                 if (!fixture.SetUp(instance))
